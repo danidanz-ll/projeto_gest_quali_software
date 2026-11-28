@@ -251,3 +251,14 @@ input, button { font: inherit; }
 .focus-history__header h2 {
   font-size: 1.2rem;
 }
+
+/* FOCUS-08: uses the existing panel colors and responsive layout. */
+#focus-statistics { margin-top: 42px; }
+.statistics-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.statistics-summary > div { padding: 16px; border: 1px solid var(--line); }
+.statistics-summary dt { color: var(--muted); font-size: .8rem; }
+.statistics-summary dd { margin: 12px 0 0; color: var(--acid); font-size: 1.4rem; }
+#statistics-task-list strong { overflow-wrap: anywhere; }
+@media (max-width: 620px) {
+  .statistics-summary { grid-template-columns: 1fr; }
+}

@@ -1,3 +1,4 @@
+import { calcularEstatisticas, formatarTempoFoco } from './focus-statistics.js';
 import { filtrarTarefas, formatarPendencias, TodoStore } from './store.js';
 import { FocusStore } from './focus-store.js';
 import { limparTarefaInexistente } from './focus-session.js';
@@ -131,6 +132,7 @@ function renderizarFoco() {
 
   estadoFocoAnterior = sessao.status;
   renderizarHistorico();
+  renderizarEstatisticas();
 }
 
 function renderizarHistorico() {
@@ -165,6 +167,44 @@ function renderizarHistorico() {
 
     item.append(titulo, detalhes);
     lista.append(item);
+  }
+}
+
+function renderizarEstatisticas() {
+  if (typeof document.getElementById !== 'function') return;
+  const painel = document.getElementById('focus-statistics');
+  if (!painel) return;
+  const resumo = calcularEstatisticas(focusHistoryStore.carregar());
+  document.getElementById('statistics-sessions').textContent = resumo.sessoesConcluidas;
+  document.getElementById('statistics-time').textContent = formatarTempoFoco(resumo.tempoTotalMs);
+  document.getElementById('statistics-tasks').textContent = resumo.tarefasConcluidas;
+  document.getElementById('statistics-empty').hidden = resumo.sessoesConcluidas > 0;
+  const lista = document.getElementById('statistics-task-list');
+  lista.replaceChildren();
+  for (const tarefa of resumo.porTarefa) {
+    const item = document.createElement('li');
+    const titulo = document.createElement('strong');
+    const detalhes = document.createElement('p');
+    titulo.textContent = tarefa.titulo;
+    detalhes.textContent = `${tarefa.sessoes} sessão(ões) · ${formatarTempoFoco(tarefa.tempoTotalMs)} · ${tarefa.concluida ? 'Concluída' : 'Pendente'}`;
+    item.append(titulo, detalhes);
+    lista.append(item);
+  }
+}
+
+// Explicit confirmations from the task list also update historical snapshots.
+function sincronizarConclusoesHistoricas() {
+  const concluidas = new Set(store.listar().filter((tarefa) => tarefa.concluida).map((tarefa) => tarefa.id));
+  const agora = new Date().toISOString();
+  for (const registro of focusHistoryStore.carregar()) {
+    if (!registro.taskCompleted && concluidas.has(registro.taskId)) {
+      focusHistoryStore.atualizarConclusaoTarefa(registro.sessionId, agora);
+    }
+  }
+  const sessao = pomodoro.obterEstado();
+  if (concluidas.has(sessao.taskId)) {
+    pomodoro.registrarConclusaoTarefa(agora);
+    focusStore.salvar(pomodoro.obterEstado());
   }
 }
 
@@ -247,6 +287,7 @@ function concluirTarefaAssociada() {
     mostrarMensagemConclusao('Não foi possível salvar a conclusão da tarefa. Tente novamente.');
   }
 
+  if (tarefaConcluida) sincronizarConclusoesHistoricas();
   render();
   renderizarFoco();
   if (tarefaConcluida) celebration.show(tarefa.titulo);
@@ -366,6 +407,7 @@ function render() {
     checkbox.setAttribute('aria-label', `Marcar ${tarefa.titulo} como concluída`);
     checkbox.addEventListener('change', () => {
       store.alternar(tarefa.id);
+      sincronizarConclusoesHistoricas();
       render();
       renderizarFoco();
     });
@@ -457,6 +499,7 @@ window.addEventListener('hashchange', render);
 
 toggleAll.addEventListener('click', () => {
   store.alternarTodas();
+  sincronizarConclusoesHistoricas();
   render();
   renderizarFoco();
 });
@@ -484,3 +527,4 @@ form.addEventListener('submit', (event) => {
 });
 
 render();
+renderizarFoco();
