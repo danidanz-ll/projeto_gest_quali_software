@@ -103,6 +103,9 @@ async function prepararApp(context, { tarefas = [], sessao = null, confirmar = t
     'focus-reset',
     'clear-completed',
     'focus-next',
+    'focus-statistics', 'statistics-sessions', 'statistics-time',
+    'statistics-tasks', 'statistics-empty', 'statistics-task-list',
+    'focus-history-list', 'focus-history-empty',
   ];
   const elementos = new Map(ids.map((id) => [id, criarElemento()]));
   elementos.get('focus-task-complete').hidden = true;
@@ -117,6 +120,7 @@ async function prepararApp(context, { tarefas = [], sessao = null, confirmar = t
   elementos.get('todo-filters').querySelectorAll = () => links;
 
   globalThis.document = {
+    getElementById: (id) => elementos.get(id),
     querySelector: (seletor) => elementos.get(seletor.slice(1)),
     createElement: () => criarElemento(),
     addEventListener() {},
@@ -227,7 +231,12 @@ for (const status of ['running', 'paused', 'completed']) {
     assert.equal(confirmacoes.length, 1);
     assert.equal(gravacoes.get('todolab:tarefas'), gravacoesTarefasAntes + 1);
     assert.equal(JSON.parse(dados.get('todolab:tarefas'))[0].concluida, true);
-    assert.equal(dados.get('todolab:pomodoro'), sessaoAntes);
+    const estadoAntes = JSON.parse(sessaoAntes);
+    const estadoDepois = JSON.parse(dados.get('todolab:pomodoro'));
+    assert.ok(estadoDepois.taskCompletedAt);
+    delete estadoAntes.taskCompletedAt;
+    delete estadoDepois.taskCompletedAt;
+    assert.deepEqual(estadoDepois, estadoAntes);
     assert.equal(JSON.parse(dados.get('todolab:pomodoro')).taskId, 'tarefa-1');
     assert.equal(timer.textContent, timerAntes);
     assert.equal(estado.textContent, status === 'completed'
@@ -392,4 +401,25 @@ test('a navegação por Tab permanece dentro da comemoração', async (context) 
 
   assert.equal(preveniuPadrao, true);
   assert.equal(globalThis.document.activeElement, elementos.get('celebration-continue'));
+});
+
+
+test('estatísticas acompanham sessão, conclusão posterior pela lista e snapshot', async (context) => {
+  const app = await prepararApp(context, { tarefas: [criarTarefa()] });
+  const { elementos, dados, intervalos } = app;
+  assert.equal(elementos.get('statistics-empty').hidden, false);
+  elementos.get('focus-task-select').value = 'tarefa-1';
+  elementos.get('focus-task-select').dispatch('change');
+  elementos.get('focus-start').dispatch('click');
+  app.definirAgora(1501000);
+  intervalos[0]();
+  assert.equal(elementos.get('statistics-sessions').textContent, 1);
+  assert.equal(elementos.get('statistics-tasks').textContent, 0);
+  assert.equal(elementos.get('statistics-empty').hidden, true);
+  elementos.get('todo-list').children[0].children[0].dispatch('change');
+  assert.equal(elementos.get('statistics-tasks').textContent, 1);
+  assert.equal(elementos.get('statistics-time').textContent, '0 h 25 min 0 s');
+  assert.equal(JSON.parse(dados.get('todolab:historico-foco')).length, 1);
+  intervalos[0]();
+  assert.equal(elementos.get('statistics-sessions').textContent, 1);
 });

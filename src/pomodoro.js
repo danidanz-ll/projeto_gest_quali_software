@@ -64,6 +64,7 @@ function obterMetadadosSessao(session) {
     startedAt: Number.isFinite(session.startedAt)
       ? session.startedAt
       : null,
+    taskCompletedAt: typeof session.taskCompletedAt === 'string' ? session.taskCompletedAt : null,
     actualDurationMs: Number.isFinite(session.actualDurationMs)
       ? session.actualDurationMs
       : null,
