@@ -3,29 +3,43 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="TodoLab: produto didático para a disciplina de Gestão e Qualidade de Software." />
-    <title>TodoLab</title>
+    <meta name="description" content="Vértice — Encontre seu ponto de foco. Organize tarefas e acompanhe suas sessões de concentração." />
+    <meta name="theme-color" content="#f5f5f4" />
+    <title>Vértice — Encontre seu ponto de foco.</title>
     <link rel="stylesheet" href="./src/styles.css" />
   </head>
   <body>
-    <div class="ambient" aria-hidden="true"></div>
-    <main class="shell">
+    <main id="top" class="shell">
       <header class="masthead">
-        <p class="eyebrow"><span>USJT</span> Gestão &amp; Qualidade</p>
-        <h1>Todo<span>Lab</span></h1>
-        <p class="thesis">Código que roda ainda não é evidência de qualidade.</p>
+        <a class="brand" href="#top" aria-label="Vértice, início">
+          <span class="brand__mark" aria-hidden="true">V</span>
+          <span class="brand__name">Vértice</span>
+        </a>
+        <p class="thesis">Encontre seu ponto de foco.</p>
+        <p class="masthead__description">
+          Um espaço para organizar o que importa, dedicar tempo ao trabalho e acompanhar seu progresso.
+        </p>
+        <nav class="section-nav" aria-label="Navegação principal">
+          <a href="#focus">Foco</a>
+          <a href="#tasks">Tarefas</a>
+          <a href="#history">Histórico</a>
+          <a href="#focus-statistics">Estatísticas</a>
+        </nav>
       </header>
 
-      <section class="focus-panel" aria-labelledby="focus-title">
+      <section id="focus" class="focus-panel" aria-labelledby="focus-title">
         <div class="focus-panel__heading">
-          <div>
+          <div class="focus-panel__identity">
             <p class="label">Sessão de concentração</p>
             <h2 id="focus-title">Pomodoro</h2>
           </div>
           <p id="focus-status" class="focus-status" role="status">Pronto para focar</p>
         </div>
         <p id="focus-type" class="focus-type">Foco</p>
-        <p id="focus-timer" class="focus-timer" role="timer" aria-label="Tempo restante" tabindex="-1">25:00</p>
+        <div class="timer-face">
+          <p id="focus-timer" class="focus-timer" role="timer" aria-label="Tempo restante" tabindex="-1">25:00</p>
+          <span class="timer-caption">Tempo restante</span>
+        </div>
         <div class="focus-task">
           <label for="focus-task-select">Tarefa da sessão</label>
           <select id="focus-task-select" name="taskId">
@@ -44,7 +58,6 @@
         </div>
         <p id="focus-task-completion-message" class="focus-message" role="status" aria-live="polite" hidden></p>
         <p id="focus-message" class="focus-message" role="alert" hidden></p>
-        <p id="focus-message" class="focus-message" role="alert" hidden></p>
       </section>
 
       <div id="task-celebration" class="celebration" role="dialog" aria-modal="true" aria-labelledby="celebration-title" aria-describedby="celebration-message celebration-task" hidden tabindex="-1">
@@ -58,25 +71,22 @@
         </section>
       </div>
 
-      <section class="workbench" aria-labelledby="todo-title">
+      <section id="tasks" class="workbench" aria-labelledby="todo-title">
         <div class="workbench__top">
           <div>
-            <p class="label">Produto em evolução</p>
-            <h2 id="todo-title">Fila de tarefas</h2>
+            <p class="label">Organização pessoal</p>
+            <h2 id="todo-title">Suas tarefas</h2>
           </div>
-          <div class="status" title="Quality gate inicial">
-            <span class="status__light"></span>
-            gate 0
-          </div>
+          <p class="workbench__hint">Uma coisa de cada vez.</p>
         </div>
 
         <form id="todo-form" class="composer">
           <label class="sr-only" for="todo-input">Nova tarefa</label>
-          <input id="todo-input" name="title" autocomplete="off" placeholder="O que precisa ser feito?" />
+          <input id="todo-input" name="title" autocomplete="off" placeholder="O que precisa da sua atenção?" />
           <button type="submit">Adicionar</button>
         </form>
 
-        <div class="bulk-actions">
+        <div class="bulk-actions" aria-label="Ações em lote">
           <button id="toggle-all" type="button" disabled>Concluir todas</button>
           <button id="clear-completed" type="button" disabled>Limpar concluídas</button>
         </div>
@@ -92,44 +102,41 @@
         <footer class="workbench__footer">
           <p id="empty-state">Nenhuma tarefa ainda. Comece com um critério claro.</p>
           <p id="pending-count" aria-live="polite">0 itens restantes</p>
-          <p class="build-mark">build 0.1 · legado inicial</p>
         </footer>
-                <section class="focus-history" aria-labelledby="focus-history-title">
-          <div class="focus-history__header">
-            <div>
-              <p class="label">SESSÕES CONCLUÍDAS</p>
-              <h2 id="focus-history-title">Histórico de foco</h2>
-            </div>
-          </div>
-
-          <ul id="focus-history-list" class="focus-history__list" aria-live="polite"></ul>
-
-          <p id="focus-history-empty" class="focus-history__empty">
-            Nenhuma sessão de foco registrada ainda.
-          </p>
-        </section>
       </section>
 
-      <section id="focus-statistics" class="focus-panel" aria-labelledby="statistics-title">
-        <p class="label">Seu progresso</p>
-        <h2 id="statistics-title">Estatísticas de foco e produtividade</h2>
+      <section id="history" class="focus-history content-panel" aria-labelledby="focus-history-title">
+        <div class="focus-history__header">
+          <div>
+            <p class="label">Suas sessões</p>
+            <h2 id="focus-history-title">Histórico de foco</h2>
+          </div>
+        </div>
+
+        <ul id="focus-history-list" class="focus-history__list" aria-live="polite"></ul>
+
+        <p id="focus-history-empty" class="focus-history__empty">
+          Nenhuma sessão de foco registrada ainda.
+        </p>
+      </section>
+
+      <section id="focus-statistics" class="statistics-panel content-panel" aria-labelledby="statistics-title">
+        <p class="label">Visão geral</p>
+        <h2 id="statistics-title">Seu progresso</h2>
         <dl class="statistics-summary">
           <div><dt>Sessões de foco concluídas</dt><dd id="statistics-sessions">0</dd></div>
           <div><dt>Tempo efetivo de foco</dt><dd id="statistics-time">0 h 0 min 0 s</dd></div>
-          <div><dt>Tarefas concluídas no histórico</dt><dd id="statistics-tasks">0</dd></div>
+          <div><dt>Tarefas concluídas</dt><dd id="statistics-tasks">0</dd></div>
         </dl>
         <p id="statistics-empty" class="focus-history__empty">Ainda não existem dados suficientes. Conclua uma sessão de foco para acompanhar sua produtividade.</p>
-        <h3>Produtividade por tarefa</h3>
+        <h3 class="statistics-panel__subtitle">Produtividade por tarefa</h3>
         <ul id="statistics-task-list" class="focus-history__list"></ul>
       </section>
 
-      <aside class="contract">
-        <p class="contract__number">01</p>
-        <div>
-          <p class="label">Contrato da rodada</p>
-          <p>A fábrica entrega código. A equipe entrega confiança.</p>
-        </div>
-      </aside>
+      <footer class="page-footer">
+        <span class="brand__mark brand__mark--small" aria-hidden="true">V</span>
+        <p>Vértice <span aria-hidden="true">·</span> Encontre seu ponto de foco.</p>
+      </footer>
     </main>
     <script type="module" src="./src/app.js"></script>
   </body>
