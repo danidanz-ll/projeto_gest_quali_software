@@ -132,7 +132,7 @@ function renderizarFoco() {
 
   estadoFocoAnterior = sessao.status;
   renderizarHistorico();
-  renderizarEstatisticas();
+  renderizarEstatisticas(sessao);
 }
 
 function renderizarHistorico() {
@@ -170,15 +170,19 @@ function renderizarHistorico() {
   }
 }
 
-function renderizarEstatisticas() {
+function renderizarEstatisticas(sessaoAtual) {
   if (typeof document.getElementById !== 'function') return;
   const painel = document.getElementById('focus-statistics');
   if (!painel) return;
-  const resumo = calcularEstatisticas(focusHistoryStore.carregar());
+  const resumo = calcularEstatisticas(
+    focusHistoryStore.carregar(),
+    store.listar(),
+    sessaoAtual,
+  );
   document.getElementById('statistics-sessions').textContent = resumo.sessoesConcluidas;
   document.getElementById('statistics-time').textContent = formatarTempoFoco(resumo.tempoTotalMs);
   document.getElementById('statistics-tasks').textContent = resumo.tarefasConcluidas;
-  document.getElementById('statistics-empty').hidden = resumo.sessoesConcluidas > 0;
+  document.getElementById('statistics-empty').hidden = resumo.tempoTotalMs > 0;
   const lista = document.getElementById('statistics-task-list');
   lista.replaceChildren();
   for (const tarefa of resumo.porTarefa) {

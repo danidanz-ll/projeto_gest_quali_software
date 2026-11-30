@@ -9,7 +9,7 @@ function sessaoConcluida(sessao) {
     && Number.isFinite(sessao.actualDurationMs) && sessao.actualDurationMs > 0;
 }
 
-export function calcularEstatisticas(historico = []) {
+export function calcularEstatisticas(historico = [], tarefasAtuais = [], sessaoAtual = null) {
   const sessoes = new Map();
   for (const sessao of Array.isArray(historico) ? historico : []) {
     if (!sessaoConcluida(sessao)) continue;
@@ -36,10 +36,41 @@ export function calcularEstatisticas(historico = []) {
     tarefa.concluida ||= sessao.taskCompleted === true;
     tarefas.set(sessao.taskId, tarefa);
   }
+  if (
+    sessaoAtual
+    && sessaoAtual.type === 'focus'
+    && ['running', 'paused'].includes(sessaoAtual.status)
+    && typeof sessaoAtual.sessionId === 'string'
+    && sessaoAtual.sessionId.trim()
+    && typeof sessaoAtual.taskCompletedAt === 'string'
+    && sessaoAtual.taskCompletedAt.trim()
+    && Number.isFinite(sessaoAtual.durationMs)
+    && sessaoAtual.durationMs > 0
+    && Number.isFinite(sessaoAtual.remainingMs)
+    && sessaoAtual.remainingMs >= 0
+    && sessaoAtual.remainingMs <= sessaoAtual.durationMs
+    && !sessoes.has(sessaoAtual.sessionId)
+  ) {
+    tempoTotalMs += sessaoAtual.durationMs - sessaoAtual.remainingMs;
+  }
+  const tarefasConcluidas = new Set(
+    [...tarefas.values()]
+    .filter((tarefa) => tarefa.concluida)
+    .map((tarefa) => tarefa.taskId),
+  );
+  for (const tarefa of Array.isArray(tarefasAtuais) ? tarefasAtuais : []) {
+    if (
+    tarefa?.concluida === true
+    && typeof tarefa.id === 'string'
+    && tarefa.id.trim()
+    ) {
+    tarefasConcluidas.add(tarefa.id);
+    }
+  }
   return {
     sessoesConcluidas: sessoes.size,
     tempoTotalMs,
-    tarefasConcluidas: [...tarefas.values()].filter((tarefa) => tarefa.concluida).length,
+    tarefasConcluidas: tarefasConcluidas.size,
     porTarefa: [...tarefas.values()],
   };
 }

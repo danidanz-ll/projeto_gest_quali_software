@@ -53,6 +53,51 @@ test('conclusão da sessão não implica confirmação da tarefa', () => {
   assert.equal(calcularEstatisticas([registro({ taskCompleted: 'true' })]).tarefasConcluidas, 0);
 });
 
+test('conta tarefas concluídas atuais e evita duplicá-las com o histórico', () => {
+  const resultado = calcularEstatisticas(
+    [registro({ taskCompleted: true })],
+    [
+      { id: 't1', concluida: true },
+      { id: 't2', concluida: true },
+      { id: 't3', concluida: false },
+    ],
+  );
+  assert.equal(resultado.tarefasConcluidas, 2);
+});
+
+test('inclui o tempo decorrido da sessão ativa após a conclusão da tarefa', () => {
+  const sessao = {
+    sessionId: 's-current',
+    type: 'focus',
+    status: 'running',
+    durationMs: 60000,
+    remainingMs: 42000,
+    taskCompletedAt: '2026-11-29T21:00:00Z',
+  };
+  const resultado = calcularEstatisticas([], [], sessao);
+
+  assert.equal(resultado.tempoTotalMs, 18000);
+  assert.equal(resultado.sessoesConcluidas, 0);
+});
+
+test('não soma novamente a sessão atual depois de registrá-la no histórico', () => {
+  const sessao = {
+    sessionId: 's1',
+    type: 'focus',
+    status: 'completed',
+    durationMs: 60000,
+    remainingMs: 0,
+    taskCompletedAt: '2026-11-29T21:00:00Z',
+  };
+  const resultado = calcularEstatisticas(
+    [registro({ actualDurationMs: 60000 })],
+    [],
+    sessao,
+  );
+
+  assert.equal(resultado.tempoTotalMs, 60000);
+});
+
 test('não depende do TodoStore nem de tarefas ainda existentes', () => {
   const resultado = calcularEstatisticas([registro({ taskCompleted: true }),
     registro({ sessionId: 's2', taskId: null })]);

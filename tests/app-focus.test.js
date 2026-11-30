@@ -423,3 +423,29 @@ test('estatísticas acompanham sessão, conclusão posterior pela lista e snapsh
   intervalos[0]();
   assert.equal(elementos.get('statistics-sessions').textContent, 1);
 });
+
+test('estatísticas contam tarefa concluída antes de uma sessão de foco ser registrada', async (context) => {
+  const app = await prepararApp(context, { tarefas: [criarTarefa()] });
+  const { elementos } = app;
+  assert.equal(elementos.get('statistics-tasks').textContent, 0);
+
+  elementos.get('todo-list').children[0].children[0].dispatch('change');
+
+  assert.equal(elementos.get('statistics-tasks').textContent, 1);
+});
+
+test('tempo efetivo inclui o tempo da sessão quando a tarefa é concluída', async (context) => {
+  const app = await prepararApp(context, { tarefas: [criarTarefa()] });
+  const { elementos, intervalos, definirAgora } = app;
+  elementos.get('focus-task-select').value = 'tarefa-1';
+  elementos.get('focus-task-select').dispatch('change');
+  elementos.get('focus-start').dispatch('click');
+  definirAgora(31000);
+  intervalos[0]();
+
+  assert.equal(elementos.get('statistics-time').textContent, '0 h 0 min 0 s');
+  elementos.get('focus-task-complete').dispatch('click');
+
+  assert.equal(elementos.get('statistics-time').textContent, '0 h 0 min 30 s');
+  assert.equal(elementos.get('statistics-empty').hidden, true);
+});

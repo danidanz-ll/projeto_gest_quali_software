@@ -1,138 +1,81 @@
-# TodoLab — Equipe 2
+# Vértice
 
-> Repositório da disciplina **Gestão e Qualidade de Software (0006960)** — USJT 2026/2
-> Prof. Alexandre Barbosa
+> **Encontre seu ponto de foco.**
 
-| | |
-|---|---|
-| **Fábrica de software** | GitHub Copilot + Equipe 2 |
-| **Integrantes** | Daniel Nardi da Silva, Luiz Felipe Araujo Barnabé, Maria Eduarda Araújo Silva, Daniely Oliveira da Silva |
-| **Produto publicado** | https://github.com/danidanz-ll/projeto_gest_quali_software |
-| **Project (board)** | |
-| **Par de QA cruzado** | *(definido a partir da aula 12)* |
+Vértice é um espaço simples para organizar tarefas, trabalhar em sessões de concentração e acompanhar o progresso ao longo do tempo. A aplicação reúne uma lista de tarefas e um timer Pomodoro para ajudar a transformar prioridades em períodos de trabalho intencional.
 
----
+## O problema
 
-## Objetivo
+Alternar entre listas de tarefas e ferramentas de foco separadas pode dificultar a conexão entre o que precisa ser feito e o tempo dedicado a cada atividade. O Vértice mantém tarefas, sessões de foco e seus registros em uma única interface, com dados salvos localmente no navegador.
 
-Nesta disciplina vocês **não são os programadores**.
+## Funcionalidades
 
-Vocês são a **squad de qualidade** de um produto. Quem escreve o código é uma **fábrica de software terceirizada** — o GitHub Copilot, no Visual Studio Code. Ela é rápida, ela é barata, e ela **não é confiável**: faz exatamente o que está escrito na especificação, e decide sozinha tudo o que a equipe esquecer de escrever.
+- Criar, editar, concluir e remover tarefas.
+- Filtrar tarefas ativas e concluídas, concluir ou reabrir todas e limpar tarefas concluídas.
+- Associar uma tarefa pendente a uma sessão de foco.
+- Usar o timer Pomodoro com sessões de foco de 25 minutos, pausas curtas de 5 minutos e pausas longas de 15 minutos após quatro sessões de foco.
+- Iniciar, pausar, retomar e reiniciar sessões; a sessão em andamento é recuperada após recarregar a página.
+- Concluir explicitamente a tarefa associada e receber uma confirmação visual.
+- Consultar o histórico de sessões e estatísticas de tempo de foco e tarefas concluídas.
+- Persistir tarefas, sessão atual e histórico no `localStorage` do navegador.
 
-O trabalho da squad é o que sobra quando escrever código deixa de ser o gargalo: especificar sem ambiguidade, testar antes, revisar de verdade, medir, decidir se libera ou não, e responder pelo produto entregue.
+## Tecnologias
 
-> A IA escreve o código em trinta segundos.
-> Quem garante que ele presta é a equipe — e isso leva o semestre inteiro.
+- HTML5 e CSS3.
+- JavaScript moderno com módulos ES nativos.
+- Node.js para servir a aplicação localmente, executar testes e gerar o build.
+- Testes automatizados com o test runner nativo do Node.js (`node:test`).
 
-Cada Issue, Pull Request, revisão e decisão de merge deste repositório é também **evidência da A3**: o dossiê da disciplina não se escreve na última semana, é o rastro que a squad deixa aula a aula.
+Não são utilizadas dependências externas nem frameworks de interface.
 
-## O produto
+## Requisitos
 
-Um gerenciador de tarefas no estilo TodoMVC, em JavaScript puro, sem dependências externas. Ele chega até vocês **incompleto e sem teste automatizado nenhum** — porque é assim que software chega na vida real.
+- Node.js 20 ou superior, com `npm`.
+- Navegador moderno com suporte a módulos JavaScript.
 
-**Funciona hoje:** adicionar, listar, concluir, remover e persistir tarefas no navegador (`localStorage`).
+Não é necessária instalação de pacotes.
 
-**Ainda não existe:** contador de tarefas restantes, filtros, edição, seleção e limpeza em massa, acessibilidade aprofundada, tratamento de erro e testes automatizados — cada um desses vira uma rodada da disciplina.
+## Executar localmente
 
-## Como a equipe começa
-
-1. Confirmem que este repositório foi criado com **Use this template** e renomeado combinando com o professor.
-2. Adicionem todos os integrantes como colaboradores (Settings → Collaborators).
-3. Clonem o repositório ou abram a pasta no VS Code.
-4. Preencham o cabeçalho deste README com o nome da fábrica e os integrantes.
-5. Preencham `docs/rodizio.md` com os papéis da rodada.
-6. Rodem os comandos abaixo e confirmem que o workflow **Quality Gate 0** aparece verde na aba **Actions** do repositório.
-7. Criem o GitHub Project da fábrica (ver a atividade da aula em andamento).
-
-## Começo rápido
-
-Requisito: Node.js 20 ou superior. Não há dependências externas nem etapa de instalação.
+Na raiz do repositório, inicie o servidor de desenvolvimento:
 
 ```bash
 npm run dev
 ```
 
-Abra `http://localhost:4173`. Para executar o quality gate local:
+Abra [http://localhost:4173](http://localhost:4173) no navegador. Para executar os testes:
+
+```bash
+npm test
+```
+
+O comando abaixo executa lint, build e testes:
 
 ```bash
 npm run check
 ```
 
-O mesmo gate (`lint` + `build`) roda no GitHub Actions em cada `push` e pull request — é o workflow **Quality Gate 0**, em `.github/workflows/quality-gate.yml`.
+Para gerar apenas o build de produção em `dist/`:
 
-## Papéis da fábrica
-
-Os quatro papéis centrais não se acumulam entre si. Com menos de seis integrantes, os dois papéis de apoio podem ser acumulados conforme a regra de composição apresentada em aula. As responsabilidades da rodada devem ser distribuídas pela equipe conforme sua composição real, usando os nomes da planilha oficial da UC.
-
-| Papel | Decisão pela qual responde | Restrição |
-|---|---|---|
-| Tech Lead / Analista de Requisitos | O pedido está claro o suficiente para iniciar? | Não aprova o próprio PR |
-| QA Engineer | Há evidência de que cada critério foi atendido? | Não aceita sem evidência independente |
-| Code Reviewer | A alteração pode ser tecnicamente aprovada? | Não aprova sem ler Issue e diff e comentar |
-| Release/DevOps Manager | Existem condições para integrar à `main`? | Não faz merge com portão aberto |
-| Documentation & Metrics Analyst | A rodada está rastreável? | — |
-| Test Analyst / Product Validator | O comportamento esperado foi realmente observado? | Não aprova sem evidência reproduzível |
-
-Autor do PR, Code Reviewer e Release/DevOps Manager precisam ser pessoas diferentes em toda rodada. Registrem quem ocupa cada papel em `docs/rodizio.md`.
-
-## Fluxo obrigatório de cada rodada
-
-1. Abram uma Issue via formulário guiado (`.github/ISSUE_TEMPLATE/demanda-todolab.yml`) e estabeleçam critérios verificáveis no formato Dado / Quando / Então (BDD).
-2. Criem uma branch pequena e relacionada à Issue (`feature/issue-NN-descricao`).
-3. Usem o GitHub Copilot no VS Code para gerar a implementação, fornecendo o contexto e os critérios já aprovados pela equipe.
-4. Registrem o diálogo com a fábrica em `docs/prompts/ISSUE-NN.md`.
-5. Executem `npm run check` e confiram o `git diff` antes de comitar.
-6. Abram um Pull Request com `Closes #NN` (o template já vem em `.github/pull_request_template.md`).
-7. Aguardem o GitHub Actions (Quality Gate 0) e obtenham revisão substantiva de uma pessoa diferente do autor.
-8. Façam merge somente com evidência suficiente; a auditoria e governança da squad são avaliadas diretamente pelo histórico nativo da plataforma GitHub (Issues, Commits, Pull Requests e Actions).
-
-## Regras que não se negociam
-
-1. **A equipe especifica antes de acionar a fábrica.** Sem Issue com critério, não existe prompt.
-2. **Ninguém aprova o próprio Pull Request.**
-3. **Todo diálogo com o Copilot é registrado** em `docs/prompts/`. Código sem registro não conta como evidência.
-4. **A equipe responde pelo que faz merge.** "Foi a IA que escreveu" não é justificativa técnica.
-5. **A esteira só endurece.** Um portão de qualidade, uma vez ligado, não volta a ser desligado.
-
-## Estrutura
-
+```bash
+npm run build
 ```
+
+## Organização do projeto
+
+```text
+├── index.html                 # estrutura da aplicação
 ├── src/
-│   ├── app.js            # apresentação / DOM
-│   ├── store.js          # regra de negócio — candidata natural a teste unitário
-│   └── styles.css
-├── scripts/               # dev, lint e build — sem dependências externas
-├── docs/
-│   ├── prompts/           # diálogo com a fábrica, rodada a rodada (ISSUE-NN.md)
-│   ├── qualidade/         # checklists de DoR e inspeção de código
-│   ├── rodizio.md         # quem ocupou qual papel em cada aula
-│   └── diario.md          # uma entrada de aprendizado por aula
-├── .github/
-│   ├── workflows/quality-gate.yml
-│   ├── ISSUE_TEMPLATE/
-│   │   ├── demanda-todolab.yml
-│   │   └── defeito-bug.yml
-│   └── pull_request_template.md
-├── index.html
-└── package.json
+│   ├── app.js                 # integração da interface e eventos
+│   ├── styles.css             # identidade visual e layout responsivo
+│   ├── store.js               # gerenciamento e persistência de tarefas
+│   ├── pomodoro.js            # regras do timer Pomodoro
+│   ├── focus-session.js       # validação e recuperação da sessão
+│   ├── focus-store.js         # persistência da sessão atual
+│   ├── focus-history.js       # registro do histórico de foco
+│   ├── focus-statistics.js    # cálculo das estatísticas
+│   └── task-celebration.js    # confirmação acessível de tarefa concluída
+├── tests/                     # testes automatizados
+├── scripts/                   # servidor local, lint e build
+└── package.json               # scripts do projeto
 ```
-
-`tests/` e `e2e/` ainda não existem. Os testes automatizados começam na Aula 06; a estrutura e os comandos serão criados quando houver pré-requisitos reais.
-
-## A esteira de qualidade
-
-Cada nível é um portão novo no CI, ligado na aula indicada. Marquem ✅ conforme forem ligados — nunca desliguem um já marcado.
-
-| Nível | Aula | Portão | Estado |
-|---:|---:|---|:---:|
-| 0 | 03 | `lint` + `build` (Quality Gate 0) | ✅ |
-| 1 | 04 | template de PR + 1 aprovação de terceiro | ⬜ |
-| 2 | 06 | testes de aceitação no CI (`test:acceptance`) | ⬜ |
-| 3 | 10 | cobertura mínima de 60% | ⬜ |
-| 4 | 10 | `guard-tests` (separação de responsabilidades) | ⬜ |
-| 5 | 11 | testes E2E com Playwright | ⬜ |
-| 6 | 11 | branch protection na `main` | ⬜ |
-| 7 | 12 | commits convencionais + release | ⬜ |
-| 8 | 12 | resumo de métricas no Pull Request | ⬜ |
-
-> A equipe assina o que faz merge. "A IA escreveu" não é justificativa técnica.
